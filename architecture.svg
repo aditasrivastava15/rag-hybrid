@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1280" viewBox="0 0 800 1280" role="img" aria-labelledby="rag-arch-title rag-arch-desc">
+  <title id="rag-arch-title">RAG Pipeline with Hybrid Search</title>
+  <desc id="rag-arch-desc">Offline ingest of a GitLab handbook slice, dual Chroma and BM25 indexes, FastAPI query, reciprocal rank fusion, bge reranking, GPT-4o answering, two-layer citation checks, and evaluation metrics.</desc>
+  <style>
+    .bg { fill: #f3f6fb; }
+    .frame { fill: none; stroke: #c5d0de; stroke-width: 1.5; }
+    .title { fill: #16324f; font: 700 28px ui-sans-serif, system-ui, sans-serif; }
+    .subtitle { fill: #4d6278; font: 500 12px ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.08em; }
+    .band { fill: #1d4e89; }
+    .band-num { fill: #16324f; font: 700 12px ui-sans-serif, system-ui, sans-serif; }
+    .band-label { fill: #ffffff; font: 700 13px ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.04em; }
+    .card { fill: #ffffff; stroke: #c9d5e4; stroke-width: 1.25; }
+    .card-title { fill: #16324f; font: 650 12px ui-sans-serif, system-ui, sans-serif; }
+    .card-sub { fill: #4d6278; font: 500 10px ui-sans-serif, system-ui, sans-serif; }
+    .arrow { fill: none; stroke: #1d4e89; stroke-width: 1.6; }
+    .arrow-head { fill: #1d4e89; }
+    .chip { fill: #e8eef6; stroke: #c9d5e4; stroke-width: 1; }
+    .chip-text { fill: #16324f; font: 600 11px ui-sans-serif, system-ui, sans-serif; }
+    .metric-wrap { fill: #eef3f9; stroke: #c9d5e4; stroke-width: 1.25; }
+    .metric { fill: #ffffff; stroke: #c9d5e4; stroke-width: 1; }
+    .group-label { fill: #16324f; font: 650 12px ui-sans-serif, system-ui, sans-serif; }
+    .rule { stroke: #d5deea; stroke-width: 1; }
+  </style>
+  <rect class="bg" x="0" y="0" width="800" height="1280"></rect>
+  <rect class="frame" x="18" y="18" width="764" height="1244" rx="10"></rect>
+
+  <text class="title" x="400" y="62" text-anchor="middle">RAG Pipeline with Hybrid Search</text>
+  <text class="subtitle" x="400" y="84" text-anchor="middle">GITLAB HANDBOOK SLICE · PROJECT DESIGN</text>
+
+  <rect class="band" x="48" y="108" width="168" height="26" rx="4"></rect>
+  <text class="band-num" x="36" y="126">01</text>
+  <text class="band-label" x="58" y="126">OFFLINE INGESTION</text>
+  <line class="rule" x1="224" y1="121" x2="752" y2="121"></line>
+
+  <rect class="card" x="48" y="150" width="150" height="78" rx="8"></rect>
+  <text class="card-title" x="123" y="178" text-anchor="middle">Handbook markdown</text>
+  <text class="card-sub" x="123" y="196" text-anchor="middle">Pinned GitLab slice</text>
+  <text class="card-sub" x="123" y="212" text-anchor="middle">Policy and process pages</text>
+
+  <path class="arrow" d="M198 189 H228"></path>
+  <polygon class="arrow-head" points="228,185 236,189 228,193"></polygon>
+
+  <rect class="card" x="240" y="150" width="150" height="78" rx="8"></rect>
+  <text class="card-title" x="315" y="178" text-anchor="middle">SHA-256 check</text>
+  <text class="card-sub" x="315" y="196" text-anchor="middle">Skip unchanged files</text>
+  <text class="card-sub" x="315" y="212" text-anchor="middle">Parse and clean text</text>
+
+  <path class="arrow" d="M390 189 H420"></path>
+  <polygon class="arrow-head" points="420,185 428,189 420,193"></polygon>
+
+  <rect class="card" x="432" y="150" width="168" height="78" rx="8"></rect>
+  <text class="card-title" x="516" y="174" text-anchor="middle">Structure-aware chunker</text>
+  <text class="card-sub" x="516" y="192" text-anchor="middle">512–1024 tokens</text>
+  <text class="card-sub" x="516" y="208" text-anchor="middle">doc_id, section, page, chunk_id</text>
+
+  <path class="arrow" d="M600 189 H630"></path>
+  <polygon class="arrow-head" points="630,185 638,189 630,193"></polygon>
+
+  <rect class="card" x="642" y="150" width="110" height="78" rx="8"></rect>
+  <text class="card-title" x="697" y="182" text-anchor="middle">Dual indexer</text>
+  <text class="card-sub" x="697" y="200" text-anchor="middle">Dense + BM25</text>
+
+  <rect class="band" x="48" y="256" width="214" height="26" rx="4"></rect>
+  <text class="band-num" x="36" y="274">02</text>
+  <text class="band-label" x="58" y="274">DUAL INDEXING AND STORAGE</text>
+  <line class="rule" x1="270" y1="269" x2="752" y2="269"></line>
+
+  <path class="arrow" d="M697 228 V300 H560"></path>
+  <polygon class="arrow-head" points="560,296 552,300 560,304"></polygon>
+  <path class="arrow" d="M697 300 V392 H560"></path>
+  <polygon class="arrow-head" points="560,388 552,392 560,396"></polygon>
+
+  <rect class="card" x="300" y="278" width="248" height="52" rx="8"></rect>
+  <text class="card-title" x="424" y="300" text-anchor="middle">Dense vector embeddings</text>
+  <text class="card-sub" x="424" y="316" text-anchor="middle">bge-small-en-v1.5</text>
+
+  <path class="arrow" d="M548 304 H588"></path>
+  <polygon class="arrow-head" points="588,300 596,304 588,308"></polygon>
+
+  <rect class="card" x="600" y="278" width="152" height="52" rx="8"></rect>
+  <text class="card-title" x="676" y="300" text-anchor="middle">Chroma</text>
+  <text class="card-sub" x="676" y="316" text-anchor="middle">Dense semantic index</text>
+
+  <rect class="card" x="300" y="366" width="248" height="52" rx="8"></rect>
+  <text class="card-title" x="424" y="388" text-anchor="middle">Sparse lexical tokenization</text>
+  <text class="card-sub" x="424" y="404" text-anchor="middle">BM25 terms and document stats</text>
+
+  <path class="arrow" d="M548 392 H588"></path>
+  <polygon class="arrow-head" points="588,388 596,392 588,396"></polygon>
+
+  <rect class="card" x="600" y="366" width="152" height="52" rx="8"></rect>
+  <text class="card-title" x="676" y="388" text-anchor="middle">BM25 index</text>
+  <text class="card-sub" x="676" y="404" text-anchor="middle">Sparse lexical match</text>
+
+  <rect class="band" x="48" y="446" width="196" height="26" rx="4"></rect>
+  <text class="band-num" x="36" y="464">03</text>
+  <text class="band-label" x="58" y="464">ONLINE QUERY PIPELINE</text>
+  <line class="rule" x1="252" y1="459" x2="752" y2="459"></line>
+
+  <rect class="card" x="48" y="492" width="130" height="78" rx="8"></rect>
+  <text class="card-title" x="113" y="526" text-anchor="middle">User query</text>
+  <text class="card-sub" x="113" y="544" text-anchor="middle">Handbook question</text>
+
+  <path class="arrow" d="M178 531 H208"></path>
+  <polygon class="arrow-head" points="208,527 216,531 208,535"></polygon>
+
+  <rect class="card" x="220" y="492" width="168" height="78" rx="8"></rect>
+  <text class="card-title" x="304" y="522" text-anchor="middle">FastAPI endpoint</text>
+  <text class="card-sub" x="304" y="540" text-anchor="middle">POST /query</text>
+  <text class="card-sub" x="304" y="556" text-anchor="middle">Input and schema check</text>
+
+  <path class="arrow" d="M388 531 H418"></path>
+  <polygon class="arrow-head" points="418,527 426,531 418,535"></polygon>
+
+  <rect class="card" x="430" y="492" width="120" height="78" rx="8"></rect>
+  <text class="card-title" x="490" y="526" text-anchor="middle">Parallel retrieval</text>
+  <text class="card-sub" x="490" y="544" text-anchor="middle">Dense and BM25</text>
+
+  <path class="arrow" d="M550 512 H580"></path>
+  <polygon class="arrow-head" points="580,508 588,512 580,516"></polygon>
+  <path class="arrow" d="M550 550 H580"></path>
+  <polygon class="arrow-head" points="580,546 588,550 580,554"></polygon>
+
+  <rect class="card" x="592" y="486" width="160" height="46" rx="8"></rect>
+  <text class="card-title" x="672" y="505" text-anchor="middle">Dense retrieval</text>
+  <text class="card-sub" x="672" y="521" text-anchor="middle">Top 25 from Chroma</text>
+
+  <rect class="card" x="592" y="540" width="160" height="46" rx="8"></rect>
+  <text class="card-title" x="672" y="559" text-anchor="middle">BM25 retrieval</text>
+  <text class="card-sub" x="672" y="575" text-anchor="middle">Top 25 from BM25</text>
+
+  <rect class="band" x="48" y="614" width="248" height="26" rx="4"></rect>
+  <text class="band-num" x="36" y="632">04</text>
+  <text class="band-label" x="58" y="632">HYBRID FUSION AND RERANKING</text>
+  <line class="rule" x1="304" y1="627" x2="752" y2="627"></line>
+
+  <rect class="card" x="48" y="658" width="118" height="70" rx="8"></rect>
+  <text class="card-title" x="107" y="686" text-anchor="middle">Dense retrieval</text>
+  <text class="card-sub" x="107" y="704" text-anchor="middle">Top 25</text>
+
+  <rect class="card" x="48" y="740" width="118" height="70" rx="8"></rect>
+  <text class="card-title" x="107" y="768" text-anchor="middle">BM25 retrieval</text>
+  <text class="card-sub" x="107" y="786" text-anchor="middle">Top 25</text>
+
+  <path class="arrow" d="M166 693 H196 V734"></path>
+  <path class="arrow" d="M166 775 H196 V734"></path>
+  <path class="arrow" d="M196 734 H216"></path>
+  <polygon class="arrow-head" points="216,730 224,734 216,738"></polygon>
+
+  <rect class="card" x="228" y="698" width="128" height="72" rx="8"></rect>
+  <text class="card-title" x="292" y="726" text-anchor="middle">RRF fusion</text>
+  <text class="card-sub" x="292" y="744" text-anchor="middle">k = 60</text>
+  <text class="card-sub" x="292" y="758" text-anchor="middle">Dedupe top 30</text>
+
+  <path class="arrow" d="M356 734 H386"></path>
+  <polygon class="arrow-head" points="386,730 394,734 386,738"></polygon>
+
+  <rect class="card" x="398" y="698" width="128" height="72" rx="8"></rect>
+  <text class="card-title" x="462" y="726" text-anchor="middle">bge-reranker</text>
+  <text class="card-sub" x="462" y="744" text-anchor="middle">Score query + chunk</text>
+  <text class="card-sub" x="462" y="758" text-anchor="middle">Keep top 5</text>
+
+  <path class="arrow" d="M526 734 H556"></path>
+  <polygon class="arrow-head" points="556,730 564,734 556,738"></polygon>
+
+  <rect class="card" x="568" y="698" width="184" height="72" rx="8"></rect>
+  <text class="card-title" x="660" y="726" text-anchor="middle">Grounded LLM</text>
+  <text class="card-sub" x="660" y="744" text-anchor="middle">GPT-4o</text>
+  <text class="card-sub" x="660" y="758" text-anchor="middle">Answer from top 5 chunks</text>
+
+  <path class="arrow" d="M660 770 V800"></path>
+  <polygon class="arrow-head" points="656,800 660,808 664,800"></polygon>
+
+  <rect class="card" x="228" y="812" width="250" height="88" rx="8"></rect>
+  <text class="card-title" x="353" y="838" text-anchor="middle">Two-layer citation verifier</text>
+  <text class="card-sub" x="353" y="858" text-anchor="middle">1. chunk_id and quote check</text>
+  <text class="card-sub" x="353" y="874" text-anchor="middle">2. NLI entailment check</text>
+
+  <path class="arrow" d="M478 856 H518"></path>
+  <polygon class="arrow-head" points="518,852 526,856 518,860"></polygon>
+
+  <rect class="card" x="530" y="812" width="222" height="88" rx="8"></rect>
+  <text class="card-title" x="641" y="838" text-anchor="middle">Grounded JSON response</text>
+  <text class="card-sub" x="641" y="858" text-anchor="middle">Answer, citations, metadata</text>
+  <text class="card-sub" x="641" y="874" text-anchor="middle">Or refusal if unsupported</text>
+
+  <rect class="band" x="48" y="928" width="118" height="26" rx="4"></rect>
+  <text class="band-num" x="36" y="946">05</text>
+  <text class="band-label" x="58" y="946">TECH STACK</text>
+  <line class="rule" x1="174" y1="941" x2="752" y2="941"></line>
+
+  <rect class="chip" x="48" y="970" width="108" height="36" rx="8"></rect>
+  <text class="chip-text" x="102" y="993" text-anchor="middle">FastAPI</text>
+  <rect class="chip" x="166" y="970" width="108" height="36" rx="8"></rect>
+  <text class="chip-text" x="220" y="993" text-anchor="middle">Chroma</text>
+  <rect class="chip" x="284" y="970" width="108" height="36" rx="8"></rect>
+  <text class="chip-text" x="338" y="993" text-anchor="middle">BM25</text>
+  <rect class="chip" x="402" y="970" width="118" height="36" rx="8"></rect>
+  <text class="chip-text" x="461" y="993" text-anchor="middle">bge-reranker</text>
+  <rect class="chip" x="530" y="970" width="108" height="36" rx="8"></rect>
+  <text class="chip-text" x="584" y="993" text-anchor="middle">GPT-4o</text>
+  <rect class="chip" x="648" y="970" width="104" height="36" rx="8"></rect>
+  <text class="chip-text" x="700" y="993" text-anchor="middle">Docker</text>
+
+  <rect class="band" x="48" y="1034" width="176" height="26" rx="4"></rect>
+  <text class="band-num" x="36" y="1052">06</text>
+  <text class="band-label" x="58" y="1052">EVALUATION METRICS</text>
+  <line class="rule" x1="232" y1="1047" x2="752" y2="1047"></line>
+
+  <rect class="metric-wrap" x="48" y="1076" width="340" height="150" rx="10"></rect>
+  <text class="group-label" x="218" y="1102" text-anchor="middle">Retrieval metrics</text>
+  <rect class="metric" x="68" y="1118" width="92" height="84" rx="8"></rect>
+  <text class="card-title" x="114" y="1156" text-anchor="middle">Recall@K</text>
+  <rect class="metric" x="172" y="1118" width="92" height="84" rx="8"></rect>
+  <text class="card-title" x="218" y="1148" text-anchor="middle">MRR</text>
+  <text class="card-sub" x="218" y="1166" text-anchor="middle">Mean reciprocal</text>
+  <text class="card-sub" x="218" y="1180" text-anchor="middle">rank</text>
+  <rect class="metric" x="276" y="1118" width="92" height="84" rx="8"></rect>
+  <text class="card-title" x="322" y="1156" text-anchor="middle">nDCG@K</text>
+
+  <rect class="metric-wrap" x="412" y="1076" width="340" height="150" rx="10"></rect>
+  <text class="group-label" x="582" y="1102" text-anchor="middle">Generation metrics</text>
+  <rect class="metric" x="432" y="1118" width="140" height="84" rx="8"></rect>
+  <text class="card-title" x="502" y="1156" text-anchor="middle">Faithfulness</text>
+  <rect class="metric" x="588" y="1118" width="144" height="84" rx="8"></rect>
+  <text class="card-title" x="660" y="1148" text-anchor="middle">Citation accuracy</text>
+  <text class="card-sub" x="660" y="1168" text-anchor="middle">Plus abstention</text>
+  <text class="card-sub" x="660" y="1182" text-anchor="middle">on unanswerable items</text>
+</svg>
