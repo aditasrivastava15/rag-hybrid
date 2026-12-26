@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 
 from app.config import get_settings
-from app.generate import OpenAINotConfiguredError, generate_grounded_answer
+from app.generate import DeepSeekNotConfiguredError, generate_grounded_answer
 from app.retrieve import IndexNotReadyError, get_retriever, is_chroma_ready, is_corpus_ready
 from app.schemas import (
     HealthResponse,
@@ -88,9 +88,9 @@ def health() -> HealthResponse:
         status="ok",
         corpus_ready=is_corpus_ready(settings),
         chroma_ready=is_chroma_ready(settings),
-        openai_configured=bool(settings.openai_api_key),
+        deepseek_configured=bool(settings.deepseek_api_key),
         models={
-            "llm": settings.openai_model,
+            "llm": settings.deepseek_model,
             "embedding": settings.embedding_model,
             "reranker": settings.reranker_model,
             "nli": settings.nli_model,
@@ -143,11 +143,11 @@ def query(request: QueryRequest) -> QueryResponse:
                 "before calling /query."
             ),
         )
-    if not settings.openai_api_key:
+    if not settings.deepseek_api_key:
         raise HTTPException(
             status_code=503,
             detail=(
-                "OPENAI_API_KEY is not set. Configure OPENAI_API_KEY in your "
+                "DEEPSEEK_API_KEY is not set. Configure DEEPSEEK_API_KEY in your "
                 "environment or .env file before calling /query."
             ),
         )
@@ -169,6 +169,6 @@ def query(request: QueryRequest) -> QueryResponse:
             hits,
             settings=settings,
         )
-    except OpenAINotConfiguredError as exc:
+    except DeepSeekNotConfiguredError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     return response

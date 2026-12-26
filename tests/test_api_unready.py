@@ -24,12 +24,14 @@ def test_unready_health_reports_not_ready(unready_api_url: str) -> None:
     assert body["status"] == "ok"
     assert body["corpus_ready"] is False
     assert body["chroma_ready"] is False
-    assert body["openai_configured"] is False
+    assert body["deepseek_configured"] is False
+    assert "openai_configured" not in body
 
     models = body["models"]
     assert isinstance(models, dict)
     for key in ("llm", "embedding", "reranker", "nli"):
         assert key in models and isinstance(models[key], str) and models[key].strip()
+    assert models["llm"] == "deepseek-chat"
 
 
 def test_unready_search_returns_503_with_clear_message(unready_api_url: str) -> None:
@@ -131,5 +133,27 @@ def test_empty_uninitialized_chroma_dir_reports_not_ready_and_503(tmp_path: Path
             f"Expected 503 for /query with uninitialized chroma dir, got {rq.status_code}: {rq.text}"
         )
         assert rq.text.strip()
+    finally:
+        stop_uvicorn(proc)
+
+
+def test_health_reports_deepseek_configured_when_env_set(tmp_path: Path) -> None:
+    empty = tmp_path / "empty_for_key_check"
+    empty.mkdir()
+    proc, url = start_uvicorn(
+        extra_env={
+            "DEEPSEEK_API_KEY": "sk-test-placeholder",
+            "DATA_DIR": str(empty),
+            "RAW_DIR": str(empty / "raw"),
+            "CHROMA_DIR": str(empty / "chroma"),
+            "CHUNKS_PATH": str(empty / "chunks.jsonl"),
+        }
+    )
+    try:
+        r = httpx.get(f"{url}/health", timeout=10.0)
+        assert r.status_code == 200
+        body = r.json()
+        assert body["deepseek_configured"] is True
+        assert body["models"]["llm"] == "deepseek-chat"
     finally:
         stop_uvicorn(proc)

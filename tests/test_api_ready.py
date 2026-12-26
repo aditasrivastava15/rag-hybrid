@@ -13,7 +13,7 @@ def test_root_returns_html_demo_posting_to_query(ready_api_url: str) -> None:
     assert "<html" in html.lower() or "<!doctype html" in html.lower()
 
 
-def test_health_contract_when_ready_and_openai_unset(ready_api_url: str) -> None:
+def test_health_contract_when_ready_and_deepseek_unset(ready_api_url: str) -> None:
     r = httpx.get(f"{ready_api_url}/health", timeout=10.0)
     assert r.status_code == 200
     body = r.json()
@@ -22,19 +22,19 @@ def test_health_contract_when_ready_and_openai_unset(ready_api_url: str) -> None
         "status",
         "corpus_ready",
         "chroma_ready",
-        "openai_configured",
+        "deepseek_configured",
         "models",
     }
     assert body["status"] == "ok"
     assert body["corpus_ready"] is True
     assert body["chroma_ready"] is True
-    assert body["openai_configured"] is False
+    assert body["deepseek_configured"] is False
 
     models = body["models"]
     assert set(models.keys()) == {"llm", "embedding", "reranker", "nli"}
     for key, val in models.items():
         assert isinstance(val, str) and val.strip(), f"models.{key} must be non-empty str"
-    assert "gpt-4o" in models["llm"].lower()
+    assert models["llm"] == "deepseek-chat"
     assert "bge-small-en-v1.5" in models["embedding"].lower()
     assert "bge-reranker" in models["reranker"].lower()
 
@@ -236,14 +236,14 @@ def test_search_validation_errors_return_422(ready_api_url: str, payload: dict) 
         {"query": "x" * 2000, "top_k": 5},
     ],
 )
-def test_query_returns_503_when_openai_api_key_unset(ready_api_url: str, payload: dict) -> None:
+def test_query_returns_503_when_deepseek_api_key_unset(ready_api_url: str, payload: dict) -> None:
     r = httpx.post(f"{ready_api_url}/query", json=payload, timeout=30.0)
     assert r.status_code == 503, (
-        f"Expected 503 when OPENAI_API_KEY is unset for {payload}, got {r.status_code}: {r.text}"
+        f"Expected 503 when DEEPSEEK_API_KEY is unset for {payload}, got {r.status_code}: {r.text}"
     )
     body_text = r.text.lower()
-    assert "openai" in body_text or "api_key" in body_text or "api key" in body_text, (
-        f"Expected clear OPENAI_API_KEY message in 503 response, got: {r.text}"
+    assert "deepseek" in body_text, (
+        f"Expected clear DEEPSEEK_API_KEY message in 503 response, got: {r.text}"
     )
 
 

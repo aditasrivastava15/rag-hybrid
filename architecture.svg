@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="1280" viewBox="0 0 800 1280" role="img" aria-labelledby="rag-arch-title rag-arch-desc">
   <title id="rag-arch-title">RAG Pipeline with Hybrid Search</title>
-  <desc id="rag-arch-desc">Offline ingest of a GitLab handbook slice, dual Chroma and BM25 indexes, FastAPI query, reciprocal rank fusion, bge reranking, GPT-4o answering, two-layer citation checks, and evaluation metrics.</desc>
+  <desc id="rag-arch-desc">Offline ingest of a GitLab handbook slice, dual Chroma and BM25 indexes, FastAPI query, reciprocal rank fusion, bge reranking, DeepSeek answering, two-layer citation checks, and evaluation metrics.</desc>
   <style>
     .bg { fill: #f3f6fb; }
     .frame { fill: none; stroke: #c5d0de; stroke-width: 1.5; }
@@ -166,7 +166,7 @@
 
   <rect class="card" x="568" y="698" width="184" height="72" rx="8"></rect>
   <text class="card-title" x="660" y="726" text-anchor="middle">Grounded LLM</text>
-  <text class="card-sub" x="660" y="744" text-anchor="middle">GPT-4o</text>
+  <text class="card-sub" x="660" y="744" text-anchor="middle">DeepSeek (deepseek-chat)</text>
   <text class="card-sub" x="660" y="758" text-anchor="middle">Answer from top 5 chunks</text>
 
   <path class="arrow" d="M660 770 V800"></path>
@@ -199,7 +199,7 @@
   <rect class="chip" x="402" y="970" width="118" height="36" rx="8"></rect>
   <text class="chip-text" x="461" y="993" text-anchor="middle">bge-reranker</text>
   <rect class="chip" x="530" y="970" width="108" height="36" rx="8"></rect>
-  <text class="chip-text" x="584" y="993" text-anchor="middle">GPT-4o</text>
+  <text class="chip-text" x="584" y="993" text-anchor="middle">DeepSeek</text>
   <rect class="chip" x="648" y="970" width="104" height="36" rx="8"></rect>
   <text class="chip-text" x="700" y="993" text-anchor="middle">Docker</text>
 

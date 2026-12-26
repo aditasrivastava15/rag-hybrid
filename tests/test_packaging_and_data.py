@@ -50,6 +50,17 @@ def test_docker_packaging_targets_fastapi_service() -> None:
     assert "data" in compose
 
 
+def test_env_example_and_compose_configure_deepseek() -> None:
+    env_example = (PROJECT_ROOT / ".env.example").read_text(encoding="utf-8")
+    compose = (PROJECT_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+
+    for content, label in ((env_example, ".env.example"), (compose, "docker-compose.yml")):
+        assert "DEEPSEEK_API_KEY" in content, f"{label} missing DEEPSEEK_API_KEY"
+        assert "deepseek-chat" in content, f"{label} missing deepseek-chat"
+        assert "https://api.deepseek.com" in content, f"{label} missing https://api.deepseek.com"
+        assert "OPENAI_API_KEY" not in content, f"{label} still references stale OPENAI_API_KEY"
+
+
 def test_sources_json_pinned_gitlab_slice() -> None:
     sources = json.loads((PROJECT_ROOT / "data" / "sources.json").read_text(encoding="utf-8"))
     assert isinstance(sources, dict)

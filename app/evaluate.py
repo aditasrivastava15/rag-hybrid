@@ -169,10 +169,10 @@ def evaluate_generation(
     top_k: int = 5,
 ) -> dict[str, Any]:
     cfg = settings or get_settings()
-    if not cfg.openai_api_key:
+    if not cfg.deepseek_api_key:
         return {
             "skipped": True,
-            "reason": "OPENAI_API_KEY is not set; skipping generation evaluation.",
+            "reason": "DEEPSEEK_API_KEY is not set; skipping generation evaluation.",
         }
 
     retriever = get_retriever(cfg)
@@ -311,7 +311,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--retrieval-only",
         action="store_true",
-        help="Evaluate only bm25, dense, hybrid, and hybrid_rerank without calling GPT-4o.",
+        help="Evaluate only bm25, dense, hybrid, and hybrid_rerank without calling DeepSeek.",
     )
     parser.add_argument(
         "--questions",

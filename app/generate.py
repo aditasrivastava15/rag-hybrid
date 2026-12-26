@@ -1,4 +1,4 @@
-"""Grounded answer generation with GPT-4o and two-layer citation verification."""
+"""Grounded answer generation with DeepSeek and two-layer citation verification."""
 
 from __future__ import annotations
 
@@ -32,8 +32,8 @@ _NLI_CACHE: dict[str, "NLIEntailmentChecker"] = {}
 _WS_RE = re.compile(r"\s+")
 
 
-class OpenAINotConfiguredError(RuntimeError):
-    """Raised when OPENAI_API_KEY is missing for GPT-4o generation."""
+class DeepSeekNotConfiguredError(RuntimeError):
+    """Raised when DEEPSEEK_API_KEY is missing for DeepSeek generation."""
 
 
 @dataclass(frozen=True)
@@ -241,22 +241,25 @@ def build_grounded_prompt(query: str, context_hits: list[SearchHit]) -> tuple[st
     return system_prompt, user_prompt
 
 
-def draft_claims_with_gpt4o(
+def draft_claims_with_deepseek(
     query: str,
     context_hits: list[SearchHit],
     settings: Settings,
 ) -> tuple[bool, list[DraftClaim]]:
-    """Call GPT-4o to draft grounded claim + citation pairs from the retrieved chunks."""
-    if not settings.openai_api_key:
-        raise OpenAINotConfiguredError(
-            "OPENAI_API_KEY is not configured. Set OPENAI_API_KEY in your environment "
+    """Call DeepSeek (OpenAI-compatible API) to draft grounded claim + citation pairs."""
+    if not settings.deepseek_api_key:
+        raise DeepSeekNotConfiguredError(
+            "DEEPSEEK_API_KEY is not configured. Set DEEPSEEK_API_KEY in your environment "
             "or .env file to enable grounded answer generation."
         )
 
     system_prompt, user_prompt = build_grounded_prompt(query, context_hits)
-    client = OpenAI(api_key=settings.openai_api_key)
+    client = OpenAI(
+        api_key=settings.deepseek_api_key,
+        base_url=settings.deepseek_base_url,
+    )
     completion = client.chat.completions.create(
-        model=settings.openai_model,
+        model=settings.deepseek_model,
         temperature=0.0,
         response_format={"type": "json_object"},
         messages=[
@@ -321,7 +324,7 @@ def generate_grounded_answer(
             empty_stats,
         )
 
-    drafter = draft_fn or draft_claims_with_gpt4o
+    drafter = draft_fn or draft_claims_with_deepseek
     llm_abstained, draft_claims = drafter(query, context_hits, cfg)
     if llm_abstained or not draft_claims:
         empty_stats = VerificationStats(len(draft_claims), 0, 0)

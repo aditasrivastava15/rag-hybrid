@@ -724,8 +724,9 @@ def _build_settings_from_args(args: argparse.Namespace) -> Settings:
         return base
     data_dir = Path(args.data_dir).resolve()
     return Settings(
-        openai_api_key=base.openai_api_key,
-        openai_model=base.openai_model,
+        deepseek_api_key=base.deepseek_api_key,
+        deepseek_model=base.deepseek_model,
+        deepseek_base_url=base.deepseek_base_url,
         embedding_model=base.embedding_model,
         reranker_model=base.reranker_model,
         nli_model=base.nli_model,

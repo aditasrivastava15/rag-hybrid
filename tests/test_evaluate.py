@@ -89,14 +89,14 @@ def test_evaluate_retrieval_only_fails_cleanly_without_corpus(tmp_path: Path) ->
     assert (res.stdout + res.stderr).strip(), "Expected a clear error message when corpus/index is missing"
 
 
-def test_evaluate_full_without_openai_key_handles_gracefully() -> None:
+def test_evaluate_full_without_deepseek_key_handles_gracefully() -> None:
     res = _run_evaluate([])
     combined = res.stdout + res.stderr
     assert "Traceback (most recent call last):" not in combined, (
-        f"Full evaluate without OPENAI_API_KEY should not crash with unhandled traceback:\n{combined}"
+        f"Full evaluate without DEEPSEEK_API_KEY should not crash with unhandled traceback:\n{combined}"
     )
-    # Per DESIGN.md Section 8: runs generation metrics when OPENAI_API_KEY is set.
-    # Without OPENAI_API_KEY, either skips generation cleanly (exit 0 with message) or exits non-zero with clear message.
-    assert "openai" in combined.lower() or "api_key" in combined.lower() or "api key" in combined.lower(), (
-        f"Expected clear mention of OPENAI_API_KEY when running full evaluate without key:\n{combined}"
+    # Per DESIGN.md Section 8: runs generation metrics when DEEPSEEK_API_KEY is set.
+    # Without DEEPSEEK_API_KEY, either skips generation cleanly (exit 0 with message) or exits non-zero with clear message.
+    assert "deepseek" in combined.lower(), (
+        f"Expected clear mention of DEEPSEEK_API_KEY when running full evaluate without key:\n{combined}"
     )

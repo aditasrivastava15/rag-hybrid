@@ -42,8 +42,9 @@ def _resolve_path(value: str | None, default: Path) -> Path:
 
 @dataclass(frozen=True)
 class Settings:
-    openai_api_key: str | None
-    openai_model: str
+    deepseek_api_key: str | None
+    deepseek_model: str
+    deepseek_base_url: str
     embedding_model: str
     reranker_model: str
     nli_model: str
@@ -63,8 +64,9 @@ class Settings:
 def get_settings() -> Settings:
     data_dir = _resolve_path(os.getenv("DATA_DIR"), ROOT_DIR / "data")
     return Settings(
-        openai_api_key=os.getenv("OPENAI_API_KEY") or None,
-        openai_model=os.getenv("OPENAI_MODEL", "gpt-4o"),
+        deepseek_api_key=os.getenv("DEEPSEEK_API_KEY") or None,
+        deepseek_model=os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
+        deepseek_base_url=os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
         embedding_model=os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5"),
         reranker_model=os.getenv("RERANKER_MODEL", "BAAI/bge-reranker-base"),
         nli_model=os.getenv("NLI_MODEL", "cross-encoder/nli-deberta-v3-small"),

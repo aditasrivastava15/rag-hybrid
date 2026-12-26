@@ -24,8 +24,8 @@ def find_free_port() -> int:
 
 def base_env(extra: dict[str, str] | None = None) -> dict[str, str]:
     env = os.environ.copy()
-    # Explicitly unset OpenAI key for deterministic key-absent testing.
-    env["OPENAI_API_KEY"] = ""
+    # Explicitly unset DeepSeek key for deterministic key-absent testing.
+    env["DEEPSEEK_API_KEY"] = ""
     if extra:
         env.update(extra)
     return env
@@ -94,7 +94,7 @@ def stop_uvicorn(proc: subprocess.Popen[str]) -> None:
 
 @pytest.fixture(scope="session")
 def ready_api_url() -> Iterator[str]:
-    """Live uvicorn server pointed at the ingested production data/ directory, without OPENAI_API_KEY."""
+    """Live uvicorn server pointed at the ingested production data/ directory, without DEEPSEEK_API_KEY."""
     proc, base_url = start_uvicorn()
     try:
         yield base_url

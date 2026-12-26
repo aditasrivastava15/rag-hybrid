@@ -18,7 +18,7 @@ The system has two paths.
 
 Offline ingest loads markdown, hashes each file with SHA-256, and skips a file that has not changed. Changed files are cleaned and split by heading, then into 512–1024 token windows with overlap. Each chunk stores `chunk_id`, `doc_id`, title, section, page when available, source path, and public URL. The same chunks are written to two indexes: dense vectors in Chroma, and a BM25 lexical index.
 
-Online query starts at a FastAPI endpoint. Dense search and BM25 search each return their top 25 chunks. Reciprocal rank fusion with `k = 60` merges the lists. The fused list is deduplicated to the top 30. A `bge-reranker` scores those 30 against the question and keeps the top 5. GPT-4o writes the answer from those 5 chunks, and each chunk is labeled with its `chunk_id`.
+Online query starts at a FastAPI endpoint. Dense search and BM25 search each return their top 25 chunks. Reciprocal rank fusion with `k = 60` merges the lists. The fused list is deduplicated to the top 30. A `bge-reranker` scores those 30 against the question and keeps the top 5. DeepSeek (`deepseek-chat`) writes the answer from those 5 chunks, and each chunk is labeled with its `chunk_id`.
 
 ```mermaid
 flowchart TD
@@ -34,7 +34,7 @@ flowchart TD
   bm25Top --> rrf
   rrf --> dedupe[DeduplicateTop30]
   dedupe --> rerank[BgeRerankerTop5]
-  rerank --> prompt[GPT4oWithChunkIds]
+  rerank --> prompt[DeepSeekWithChunkIds]
   prompt --> idCheck[CitationIdAndQuoteCheck]
   idCheck --> nliCheck[NLIEntailmentCheck]
   nliCheck --> grounded[GroundedJSONOrRefusal]
@@ -54,10 +54,10 @@ A claim that fails either check is dropped. If no supported claim remains, the s
 - Backend: Python, FastAPI
 - Retrieval: dense embeddings (`bge-small-en-v1.5`) + BM25 + `bge-reranker`
 - Vector store: Chroma
-- Answer model: GPT-4o
+- Answer model: DeepSeek (`deepseek-chat`, via DeepSeek’s OpenAI-compatible API at `https://api.deepseek.com`)
 - Deploy: Docker, after the local service runs
 
-Embeddings, BM25, reranking, and the NLI check run locally. GPT-4o is used only to write the answer.
+Embeddings, BM25, reranking, and the NLI check run locally. DeepSeek is used only to write the answer.
 
 ## 6. Evaluation
 
@@ -79,7 +79,7 @@ The first version searches the pinned handbook slice. It does not ingest the ful
 
 - `GET /` — returns `200` with a minimal HTML demo page that posts questions to `/query`.
 - `GET /health` — returns `200` JSON:
-  `{"status": "ok", "corpus_ready": bool, "chroma_ready": bool, "openai_configured": bool, "models": {"llm": str, "embedding": str, "reranker": str, "nli": str}}`.
+  `{"status": "ok", "corpus_ready": bool, "chroma_ready": bool, "deepseek_configured": bool, "models": {"llm": str, "embedding": str, "reranker": str, "nli": str}}`.
 - `POST /search` — request JSON:
   `{"query": str, "mode": "bm25" | "dense" | "hybrid" | "hybrid_rerank", "top_k": int}` (defaults: `mode = "hybrid_rerank"`, `top_k = 5`, `top_k` in `1..30`, non-empty `query` up to 2000 chars).
   Response `200` JSON:
@@ -93,15 +93,15 @@ The first version searches the pinned handbook slice. It does not ingest the ful
 
 - Empty, whitespace-only, or out-of-range inputs return `422`.
 - Calling `/search` or `/query` before ingestion has built the corpus/index returns `503` with a clear message.
-- Calling `/query` when `OPENAI_API_KEY` is not set returns `503` with a clear message.
+- Calling `/query` when `DEEPSEEK_API_KEY` is not set returns `503` with a clear message.
 - If a query retrieves no supported evidence, or if all generated claims fail either citation verification layer, `POST /query` returns `200` with `abstained: true`, `citations: []`, and an insufficient-evidence message.
 
 ### CLI commands and project files
 
 - `data/sources.json` — pinned GitLab handbook commit SHA and markdown file paths.
 - `python -m app.ingest` — fetches pinned markdown into `data/raw/`, skips files whose SHA-256 matches `data/manifest.json`, chunks changed files, writes `data/chunks.jsonl`, and updates the Chroma index in `data/chroma/`. Supports `--local-dir <path>` to ingest local markdown files without network access.
-- `python -m app.evaluate --retrieval-only` — scores `bm25`, `dense`, `hybrid`, and `hybrid_rerank` on `data/questions.jsonl` and `data/relevance.jsonl` (Recall@K, MRR, nDCG@K) without calling GPT-4o.
-- `python -m app.evaluate` — runs retrieval evaluation plus generation metrics (faithfulness, citation accuracy, unanswerable abstention) when `OPENAI_API_KEY` is set.
+- `python -m app.evaluate --retrieval-only` — scores `bm25`, `dense`, `hybrid`, and `hybrid_rerank` on `data/questions.jsonl` and `data/relevance.jsonl` (Recall@K, MRR, nDCG@K) without calling DeepSeek.
+- `python -m app.evaluate` — runs retrieval evaluation plus generation metrics (faithfulness, citation accuracy, unanswerable abstention) when `DEEPSEEK_API_KEY` is set.
 - `Dockerfile` and `docker-compose.yml` — container packaging for the FastAPI service.
 
 ## 9. How to run
@@ -121,11 +121,11 @@ cp .env.example .env
    ```bash
    uvicorn app.main:app --host 127.0.0.1 --port 8000
    ```
-3. Run retrieval evaluation (no OpenAI key required):
+3. Run retrieval evaluation (no DeepSeek key required):
    ```bash
    python -m app.evaluate --retrieval-only
    ```
-4. Run full evaluation including grounded generation (requires `OPENAI_API_KEY` in `.env`):
+4. Run full evaluation including grounded generation (requires `DEEPSEEK_API_KEY` in `.env`):
    ```bash
    python -m app.evaluate
    ```

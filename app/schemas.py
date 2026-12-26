@@ -21,7 +21,7 @@ class HealthResponse(BaseModel):
     status: Literal["ok"] = "ok"
     corpus_ready: bool
     chroma_ready: bool
-    openai_configured: bool
+    deepseek_configured: bool
     models: dict[str, str]
 
 
