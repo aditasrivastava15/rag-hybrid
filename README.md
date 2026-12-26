@@ -7,6 +7,8 @@ Grounded question-answering service over a pinned slice of GitLab's public compa
 
 ## Architecture
 
+![RAG Pipeline with Hybrid Search Architecture](architecture.svg)
+
 1. **Offline ingestion:** fetch a pinned markdown slice of the GitLab handbook, skip unchanged files using SHA-256 hashes, and split changed files by heading into 512–1024 token chunks with source metadata (`chunk_id`, `doc_id`, title, section, page when available, source path, and public URL).
 2. **Dual indexing:** store dense embeddings (`BAAI/bge-small-en-v1.5`) in Chroma and build a BM25 lexical index over the same chunks.
 3. **Hybrid retrieval and reranking:** retrieve the top 25 dense candidates and top 25 BM25 candidates in parallel, fuse with Reciprocal Rank Fusion (`k = 60`), deduplicate to the top 30, and rerank to the top 5 with `BAAI/bge-reranker-base`.
