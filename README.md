@@ -46,6 +46,45 @@ Routes:
 - `POST /search` — retrieval endpoint (`bm25`, `dense`, `hybrid`, `hybrid_rerank`; returns `503` before ingestion)
 - `POST /query` — grounded QA endpoint with two-layer citation verification (returns `503` before ingestion or when `DEEPSEEK_API_KEY` is unset)
 
+## Evaluation results
+
+Evaluated on 15 pinned GitLab handbook markdown pages (commit `3648f36ca0cbccf725678428a8d1e6a5fb123053`, 103 chunks) and 24 hand-labeled questions (`data/questions.jsonl`, `data/relevance.jsonl`: 12 factual, 6 multi-page, 6 unanswerable).
+
+### Retrieval (18 answerable questions)
+
+**Overall:**
+
+| Mode | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 |
+| --- | --- | --- | --- | --- | --- |
+| `bm25` | 0.9722 | 1.0000 | 0.9074 | 0.8884 | 0.8986 |
+| `dense` | 0.8981 | 0.9167 | 0.9000 | 0.8828 | 0.8865 |
+| `hybrid` | 0.9722 | 0.9722 | 0.9352 | 0.9128 | 0.9128 |
+| `hybrid_rerank` | 0.9537 | 0.9722 | 0.9139 | 0.9080 | 0.9116 |
+
+**Reported split only:**
+
+| Mode | Recall@5 | Recall@10 | MRR | nDCG@5 | nDCG@10 |
+| --- | --- | --- | --- | --- | --- |
+| `bm25` | 0.9583 | 1.0000 | 0.8611 | 0.8392 | 0.8546 |
+| `dense` | 0.8472 | 0.8750 | 0.8500 | 0.8243 | 0.8298 |
+| `hybrid` | 0.9583 | 0.9583 | 0.9028 | 0.8692 | 0.8692 |
+| `hybrid_rerank` | 0.9306 | 0.9583 | 0.8708 | 0.8619 | 0.8674 |
+
+### Generation & two-layer citation verification (`deepseek-chat` + `nli-deberta-v3-small`)
+
+- **Faithfulness (mean NLI entailment on verified citations):** `0.9846`
+- **Citation accuracy (verified claims / drafted claims):** `0.7458` (improved from `0.1754` after replacing 1,600-character raw chunk windows with compact quote-anchored NLI premises)
+- **Gold citation hit rate:** `0.8889` (16/18 answerable questions)
+- **Unanswerable abstention rate:** `1.0000` (6/6 unanswerable questions refused)
+
+Run locally with:
+
+```bash
+python -m app.evaluate --retrieval-only   # retrieval only, no API key required
+python -m app.evaluate                    # full retrieval + generation evaluation
+pytest                                    # 69 black-box tests
+```
+
 ## Attribution and license
 
 The indexed corpus is drawn from [The GitLab Handbook](https://handbook.gitlab.com/handbook/) ([source repository](https://gitlab.com/gitlab-com/content-sites/handbook)), published by GitLab Inc.

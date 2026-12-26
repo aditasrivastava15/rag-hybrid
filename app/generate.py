@@ -30,6 +30,13 @@ DEFAULT_ENTAILMENT_THRESHOLD = 0.50
 
 _NLI_CACHE: dict[str, "NLIEntailmentChecker"] = {}
 _WS_RE = re.compile(r"\s+")
+_MD_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]+\)")
+_MD_ATTR_RE = re.compile(r"\{[^{}]*\}")
+_MD_HEADING_PREFIX_RE = re.compile(r"^\s*#{1,6}\s+")
+_MD_BULLET_PREFIX_RE = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+")
+_MD_BOLD_ITALIC_RE = re.compile(r"\*{1,3}([^*]+)\*{1,3}")
+_MD_UNDER_EMPH_RE = re.compile(r"(?<!\w)_{1,3}([^_]+)_{1,3}(?!\w)")
+_MAX_PREMISE_CHARS = 750
 
 
 class DeepSeekNotConfiguredError(RuntimeError):
@@ -82,26 +89,168 @@ def check_citation_id_and_quote(
     return False, None, ""
 
 
-def _extract_premise_window(chunk_text: str, quote: str, max_chars: int = 1600) -> str:
-    """Keep the cited quote and surrounding context inside the NLI model's token budget."""
-    if len(chunk_text) <= max_chars:
-        return chunk_text
-    pos = chunk_text.find(quote)
-    if pos == -1:
-        norm_text = _normalize_ws(chunk_text)
-        norm_quote = _normalize_ws(quote)
-        pos = norm_text.find(norm_quote)
-        if pos == -1:
-            return chunk_text[:max_chars]
-        half = max(0, (max_chars - len(norm_quote)) // 2)
-        start = max(0, pos - half)
-        end = min(len(norm_text), start + max_chars)
-        return norm_text[start:end]
+def _clean_for_nli(text: str) -> str:
+    """Strip noisy markdown syntax for NLI while preserving identifiers like a_XYZ-internal."""
+    cleaned = _MD_LINK_RE.sub(r"\1", text)
+    cleaned = _MD_ATTR_RE.sub("", cleaned)
+    parts: list[str] = []
+    for raw in cleaned.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        line = _MD_HEADING_PREFIX_RE.sub("", line)
+        line = _MD_BULLET_PREFIX_RE.sub("", line)
+        line = line.replace("`", "")
+        line = _MD_BOLD_ITALIC_RE.sub(r"\1", line)
+        line = _MD_UNDER_EMPH_RE.sub(r"\1", line)
+        line = _normalize_ws(line)
+        if line:
+            parts.append(line)
+    return " ".join(parts)
 
-    half = max(0, (max_chars - len(quote)) // 2)
-    start = max(0, pos - half)
-    end = min(len(chunk_text), start + max_chars)
-    return chunk_text[start:end]
+
+def _locate_quote_span(chunk_text: str, quote: str) -> tuple[int, int] | None:
+    """Find the character span of a Layer-1-verified quote inside chunk_text."""
+    if not chunk_text or not quote.strip():
+        return None
+    pos = chunk_text.find(quote)
+    if pos != -1:
+        return pos, pos + len(quote)
+    tokens = quote.split()
+    if not tokens:
+        return None
+    pattern = re.compile(r"\s+".join(re.escape(tok) for tok in tokens))
+    match = pattern.search(chunk_text)
+    if match is not None:
+        return match.start(), match.end()
+    return None
+
+
+def _build_nli_premises(
+    chunk_text: str,
+    quote: str,
+    *,
+    title: str = "",
+    section: str = "",
+    max_chars: int = _MAX_PREMISE_CHARS,
+) -> list[str]:
+    """Build compact, sentence-level NLI premises anchored on the verified quote.
+
+    Short MNLI-style premises prevent cross-encoder/nli-deberta-v3-small from
+    collapsing to neutral on long multi-bullet markdown chunks, while tight
+    local context (heading, document title, parent lead-in line, or immediately
+    preceding line in the same section) supplies subjects omitted by short
+    bullet quotes.
+    """
+    clean_quote = _clean_for_nli(quote)
+    candidates: list[str] = []
+
+    def add_candidate(text: str) -> None:
+        normalized = _normalize_ws(text)
+        if normalized and len(normalized) <= max_chars and normalized not in candidates:
+            candidates.append(normalized)
+
+    if clean_quote:
+        add_candidate(clean_quote[:max_chars])
+
+    span = _locate_quote_span(chunk_text, quote)
+    if span is None:
+        return candidates
+
+    start_pos, end_pos = span
+    lines = chunk_text.splitlines()
+    if not lines:
+        return candidates
+    quote_start_line = min(len(lines) - 1, chunk_text[:start_pos].count("\n"))
+    quote_end_line = min(len(lines) - 1, chunk_text[:end_pos].count("\n"))
+
+    quote_line = lines[quote_start_line]
+    quote_indent = len(quote_line) - len(quote_line.lstrip(" "))
+    is_bullet = bool(_MD_BULLET_PREFIX_RE.match(quote_line))
+
+    nearest_heading: str | None = None
+    parent_lines: list[str] = []
+    prev_non_empty: str | None = None
+    min_indent_seen = quote_indent
+    collecting_parents = True
+
+    for idx in range(quote_start_line - 1, -1, -1):
+        line = lines[idx]
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if _MD_HEADING_PREFIX_RE.match(line):
+            nearest_heading = _clean_for_nli(line)
+            break
+        cleaned_line = _clean_for_nli(line)
+        if prev_non_empty is None and cleaned_line:
+            prev_non_empty = cleaned_line
+        if collecting_parents:
+            line_indent = len(line) - len(line.lstrip(" "))
+            line_is_bullet = bool(_MD_BULLET_PREFIX_RE.match(line))
+            if is_bullet and line_indent < min_indent_seen and cleaned_line:
+                parent_lines.append(cleaned_line)
+                min_indent_seen = line_indent
+            elif not line_is_bullet and stripped.endswith(":") and cleaned_line:
+                parent_lines.append(cleaned_line)
+                collecting_parents = False
+
+    parent_lines.reverse()
+
+    # Expand a partial-line quote to its full containing line(s) when compact.
+    full_quote_block = _clean_for_nli("\n".join(lines[quote_start_line : quote_end_line + 1]))
+    base_quote = (
+        full_quote_block
+        if (
+            clean_quote
+            and len(clean_quote) < len(full_quote_block) <= max_chars - 120
+            and clean_quote in full_quote_block
+        )
+        else clean_quote
+    )
+    add_candidate(base_quote)
+
+    # Tight parent/lead-in + quote (handles nested bullets like "Domestic: At least 14 days").
+    if parent_lines:
+        add_candidate(" ".join(parent_lines + [base_quote]))
+
+    # Heading / title prefix + parent lead-in + quote (supplies topic & organization subject).
+    heading_label = nearest_heading
+    if not heading_label and section:
+        leaf = section.split("/")[0].split(">")[-1].strip()
+        heading_label = _clean_for_nli(leaf)
+
+    clean_title = _clean_for_nli(title) if title else ""
+    header_parts = [p for p in (clean_title, heading_label) if p]
+    header_prefix = f"{' — '.join(header_parts)}:" if header_parts else ""
+
+    if heading_label:
+        with_parents = " ".join([f"{heading_label}:"] + parent_lines + [base_quote])
+        if len(with_parents) <= max_chars:
+            add_candidate(with_parents)
+        else:
+            add_candidate(f"{heading_label}: {base_quote}")
+    if header_prefix:
+        with_parents = " ".join([header_prefix] + parent_lines + [base_quote])
+        if len(with_parents) <= max_chars:
+            add_candidate(with_parents)
+        else:
+            add_candidate(f"{header_prefix} {base_quote}")
+
+    # Immediately preceding non-empty line in the same section + quote (when compact).
+    if prev_non_empty and prev_non_empty not in parent_lines:
+        prefix = [f"{heading_label}:"] if heading_label else []
+        add_candidate(" ".join(prefix + [prev_non_empty, base_quote]))
+
+    return candidates
+
+
+def _extract_premise_window(chunk_text: str, quote: str, max_chars: int = _MAX_PREMISE_CHARS) -> str:
+    """Return the primary compact premise string for a verified quote."""
+    premises = _build_nli_premises(chunk_text, quote, max_chars=max_chars)
+    if premises:
+        return premises[-1]
+    return _clean_for_nli(quote)[:max_chars]
 
 
 class NLIEntailmentChecker:
@@ -183,8 +332,20 @@ def verify_claims(
     if passed_l1:
         checker = nli_checker or get_nli_checker(nli_model_name or get_settings().nli_model)
         for claim, hit, quote in passed_l1:
-            premise = _extract_premise_window(hit.text, quote)
-            entail_prob, contra_prob = checker.score_entailment(premise, claim.statement.strip())
+            hypothesis = claim.statement.strip()
+            premises = _build_nli_premises(
+                hit.text,
+                quote,
+                title=hit.title,
+                section=hit.section,
+            )
+            if not premises:
+                continue
+            scored_pairs = [checker.score_entailment(premise, hypothesis) for premise in premises]
+            # Reject immediately if any local framing shows strong contradiction.
+            if any(contra >= entailment_threshold for _entail, contra in scored_pairs):
+                continue
+            entail_prob, contra_prob = max(scored_pairs, key=lambda pair: pair[0])
             if entail_prob >= entailment_threshold and entail_prob > contra_prob:
                 citation = Citation(
                     chunk_id=hit.chunk_id,
@@ -198,7 +359,7 @@ def verify_claims(
                 )
                 verified.append(
                     VerifiedClaim(
-                        statement=claim.statement.strip(),
+                        statement=hypothesis,
                         citation=citation,
                     )
                 )
@@ -223,7 +384,7 @@ def build_grounded_prompt(query: str, context_hits: list[SearchHit]) -> tuple[st
         "2. Otherwise set \"abstain\": false and write 1 to 5 concise, atomic factual statements.\n"
         "3. Every claim MUST cite one chunk_id from the provided context blocks.\n"
         "4. Every quote MUST be an exact, verbatim substring copied directly from that chunk's text "
-        "that directly supports the statement.\n"
+        "(prefer a complete supporting sentence or bullet) that directly supports the statement.\n"
         "5. Do not include inline bracket tags inside \"statement\"; put the citation in chunk_id and quote."
     )
 

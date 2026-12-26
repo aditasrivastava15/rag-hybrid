@@ -34,6 +34,7 @@ def base_env(extra: dict[str, str] | None = None) -> dict[str, str]:
 def start_uvicorn(
     extra_env: dict[str, str] | None = None,
     startup_timeout: float = 90.0,
+    unset_deepseek: bool = True,
 ) -> tuple[subprocess.Popen[str], str]:
     port = find_free_port()
     base_url = f"http://127.0.0.1:{port}"
@@ -45,10 +46,17 @@ def start_uvicorn(
     else:
         cmd.extend(["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port)])
 
+    if unset_deepseek:
+        env = base_env(extra_env)
+    else:
+        env = os.environ.copy()
+        if extra_env:
+            env.update(extra_env)
+
     proc = subprocess.Popen(
         cmd,
         cwd=str(PROJECT_ROOT),
-        env=base_env(extra_env),
+        env=env,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
