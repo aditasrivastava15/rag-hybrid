@@ -1,0 +1,24 @@
+{"qid": "q001", "query": "What Slack channel naming conventions does GitLab recommend to distinguish internal and external customer account channels?", "category": "factual", "split": "dev"}
+{"qid": "q002", "query": "How many working days of 100% paid sick leave does GitLab's Sick Time policy provide?", "category": "factual", "split": "dev"}
+{"qid": "q003", "query": "How far in advance should team members ideally book domestic and international flights in Navan?", "category": "factual", "split": "dev"}
+{"qid": "q004", "query": "What is GitLab's minimum password length and password history requirement for configurable systems?", "category": "factual", "split": "dev"}
+{"qid": "q005", "query": "How much is GitLab's daily meal reimbursement limit while traveling on company business?", "category": "factual", "split": "reported"}
+{"qid": "q006", "query": "What is the work-from-home equipment stipend for new hires and the yearly refresh amount for existing team members?", "category": "factual", "split": "reported"}
+{"qid": "q007", "query": "When staying with friends or family during a business trip instead of a hotel, how much can a team member expense for a host gift?", "category": "factual", "split": "reported"}
+{"qid": "q008", "query": "What is the monthly reimbursement limit for cell phone service for eligible team members?", "category": "factual", "split": "reported"}
+{"qid": "q009", "query": "How long should a team member have been at GitLab before becoming an onboarding buddy, and who is responsible for assigning one?", "category": "factual", "split": "reported"}
+{"qid": "q010", "query": "What should a GitLab team member do if they need medical assistance while traveling on business?", "category": "factual", "split": "reported"}
+{"qid": "q011", "query": "What does GitLab's Acceptable Use Policy say about forwarding business emails to personal accounts or using file sharing services other than Google Drive?", "category": "factual", "split": "reported"}
+{"qid": "q012", "query": "What hours of coverage does Corporate Security Tier 2 Helpdesk Support provide, and how are unresolved tickets escalated?", "category": "factual", "split": "reported"}
+{"qid": "q013", "query": "How does GitLab classify confidential RED data and what limited exception exists for Customer Support accessing RED data?", "category": "multi_page", "split": "dev"}
+{"qid": "q014", "query": "How should a team member log planned PTO in Workday and manage their assigned merge request reviews before taking time off?", "category": "multi_page", "split": "dev"}
+{"qid": "q015", "query": "How do Workday time away entries sync with Google Calendar and Slack, and what must team members still do manually for meetings?", "category": "multi_page", "split": "reported"}
+{"qid": "q016", "query": "How does GitLab handle information that cannot be public by default, and what types of internal data fall under the YELLOW classification?", "category": "multi_page", "split": "reported"}
+{"qid": "q017", "query": "How long does GitLab expect remote onboarding to take, and what is the first thing an onboarding buddy should do for a new hire?", "category": "multi_page", "split": "reported"}
+{"qid": "q018", "query": "What are GitLab's guidelines for protecting company assets when spending company money, and what happens if a team member submits an expense on behalf of their manager?", "category": "multi_page", "split": "reported"}
+{"qid": "q019", "query": "What is the vesting schedule and cliff period for GitLab employee stock option grants?", "category": "unanswerable", "split": "dev"}
+{"qid": "q020", "query": "What is GitLab's 401(k) employer matching percentage and annual contribution limit for US employees?", "category": "unanswerable", "split": "dev"}
+{"qid": "q021", "query": "What is the monthly commuter transit and parking subsidy for employees working at GitLab's San Francisco office?", "category": "unanswerable", "split": "reported"}
+{"qid": "q022", "query": "How many weeks of paid sabbatical leave do GitLab team members earn after five years of service?", "category": "unanswerable", "split": "reported"}
+{"qid": "q023", "query": "What is GitLab's official pet bereavement leave allowance in business days?", "category": "unanswerable", "split": "reported"}
+{"qid": "q024", "query": "What minimum Kubernetes version does GitLab Runner require for production deployments?", "category": "unanswerable", "split": "reported"}

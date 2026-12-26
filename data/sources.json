@@ -1,0 +1,24 @@
+{
+  "repo": "https://gitlab.com/gitlab-com/content-sites/handbook",
+  "commit_sha": "3648f36ca0cbccf725678428a8d1e6a5fb123053",
+  "public_base_url": "https://handbook.gitlab.com",
+  "license": "CC BY-SA 4.0",
+  "attribution": "The GitLab Handbook (https://handbook.gitlab.com/handbook/), GitLab Inc.",
+  "files": [
+    "content/handbook/communication/chat.md",
+    "content/handbook/communication/confidentiality-levels.md",
+    "content/handbook/communication/sync-vs-async-culture.md",
+    "content/handbook/people-group/time-off-and-absence/time-off-types.md",
+    "content/handbook/people-group/time-off-and-absence/time-away-philosophy.md",
+    "content/handbook/people-group/acceptable-use-policy.md",
+    "content/handbook/people-group/general-onboarding/onboarding-buddies.md",
+    "content/handbook/company/culture/all-remote/onboarding.md",
+    "content/handbook/finance/expenses.md",
+    "content/handbook/finance/travel/_index.md",
+    "content/handbook/finance/spending-company-money.md",
+    "content/handbook/security/policies_and_standards/password-standard.md",
+    "content/handbook/security/policies_and_standards/data-classification-standard.md",
+    "content/handbook/engineering/workflow/code-review.md",
+    "content/handbook/security/corporate/support/_index.md"
+  ]
+}

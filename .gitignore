@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.pytest_cache/
+.DS_Store
+
+# Generated corpus and local indexes
+data/raw/
+data/chroma/
+data/chunks.jsonl
+data/manifest.json

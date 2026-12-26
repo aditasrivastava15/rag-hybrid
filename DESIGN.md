@@ -72,3 +72,66 @@ Unanswerable questions are scored separately by whether the system abstains.
 ## 7. First-version limits
 
 The first version searches the pinned handbook slice. It does not ingest the full 2,000-page handbook, and it does not add PDF or HTML parsers until a later corpus needs them. Docker packaging is part of the design. The first runnable path is the local FastAPI service.
+
+## 8. Public API and CLI contracts
+
+### HTTP endpoints
+
+- `GET /` — returns `200` with a minimal HTML demo page that posts questions to `/query`.
+- `GET /health` — returns `200` JSON:
+  `{"status": "ok", "corpus_ready": bool, "chroma_ready": bool, "openai_configured": bool, "models": {"llm": str, "embedding": str, "reranker": str, "nli": str}}`.
+- `POST /search` — request JSON:
+  `{"query": str, "mode": "bm25" | "dense" | "hybrid" | "hybrid_rerank", "top_k": int}` (defaults: `mode = "hybrid_rerank"`, `top_k = 5`, `top_k` in `1..30`, non-empty `query` up to 2000 chars).
+  Response `200` JSON:
+  `{"query": str, "mode": str, "hits": [{"chunk_id": str, "doc_id": str, "title": str, "section": str, "page": int | null, "source_path": str, "url": str, "score": float, "text": str}]}`.
+- `POST /query` — request JSON:
+  `{"query": str, "top_k": int}` (default: `top_k = 5`, `top_k` in `1..10`, non-empty `query` up to 2000 chars).
+  Response `200` JSON:
+  `{"query": str, "answer": str, "abstained": bool, "citations": [{"chunk_id": str, "doc_id": str, "title": str, "section": str, "page": int | null, "url": str, "quote": str, "entailment_score": float | null}], "retrieved_chunk_ids": [str]}`.
+
+### Error and edge-case behavior
+
+- Empty, whitespace-only, or out-of-range inputs return `422`.
+- Calling `/search` or `/query` before ingestion has built the corpus/index returns `503` with a clear message.
+- Calling `/query` when `OPENAI_API_KEY` is not set returns `503` with a clear message.
+- If a query retrieves no supported evidence, or if all generated claims fail either citation verification layer, `POST /query` returns `200` with `abstained: true`, `citations: []`, and an insufficient-evidence message.
+
+### CLI commands and project files
+
+- `data/sources.json` — pinned GitLab handbook commit SHA and markdown file paths.
+- `python -m app.ingest` — fetches pinned markdown into `data/raw/`, skips files whose SHA-256 matches `data/manifest.json`, chunks changed files, writes `data/chunks.jsonl`, and updates the Chroma index in `data/chroma/`. Supports `--local-dir <path>` to ingest local markdown files without network access.
+- `python -m app.evaluate --retrieval-only` — scores `bm25`, `dense`, `hybrid`, and `hybrid_rerank` on `data/questions.jsonl` and `data/relevance.jsonl` (Recall@K, MRR, nDCG@K) without calling GPT-4o.
+- `python -m app.evaluate` — runs retrieval evaluation plus generation metrics (faithfulness, citation accuracy, unanswerable abstention) when `OPENAI_API_KEY` is set.
+- `Dockerfile` and `docker-compose.yml` — container packaging for the FastAPI service.
+
+## 9. How to run
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+1. Ingest the pinned handbook slice and build the local indexes:
+   ```bash
+   python -m app.ingest
+   ```
+2. Start the API locally:
+   ```bash
+   uvicorn app.main:app --host 127.0.0.1 --port 8000
+   ```
+3. Run retrieval evaluation (no OpenAI key required):
+   ```bash
+   python -m app.evaluate --retrieval-only
+   ```
+4. Run full evaluation including grounded generation (requires `OPENAI_API_KEY` in `.env`):
+   ```bash
+   python -m app.evaluate
+   ```
+5. Run the test suite:
+   ```bash
+   pytest
+   ```
+
+Docker is not installed on this machine yet, so the local `.venv` + `uvicorn` workflow is the primary verified run path; `Dockerfile` and `docker-compose.yml` are still included for deployment.
